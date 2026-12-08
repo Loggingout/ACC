@@ -22,7 +22,7 @@ export function bulkUpdateProducts(slug, data, token) {
 }
 
 // fields whose values are arrays/objects and must be JSON-stringified for multipart form data
-const JSON_FIELDS = ["prices", "milkOptions", "sugarOptions", "flavorOptions", "temperatureOptions", "condiments"];
+const JSON_FIELDS = ["prices", "milkOptions", "sugarOptions", "flavorOptions", "temperatureOptions", "condiments", "availableDays"];
 
 // builds multipart form data so an optional image file can be uploaded alongside the fields
 function toProductFormData(fields) {

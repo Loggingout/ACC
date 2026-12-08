@@ -4,15 +4,12 @@ import { Clock, Coffee } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const COMPANY_LINKS = [
-  { label: "Book for Catering", to: "/catering-page" },
   { label: "Leave A Review", to: "/review-page" },
-  {/** 
-  { label: "Reward Program", to: "/" },
-  { label: "Refer to a Friend", to: "/" },
-  { label: "Data Policy", to: "/" },
-  { label: "Privacy Policy", to: "/" },
-  { label: "Terms of Service", to: "/" },
-   */}
+  { label: "Status", to: "https://www.fantometechnologies.com/status" },
+  { label: "Data Policy", to: "/data-policy" },
+  { label: "Privacy Policy", to: "/privacy-policy" },
+  { label: "Terms of Service", to: "/terms-of-service" },
+   
 ];
 
 export default function Footer() {

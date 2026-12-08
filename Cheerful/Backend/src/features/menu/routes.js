@@ -32,6 +32,8 @@ const parseBoolIfString = (val) => {
   return val;
 };
 
+const SERVING_DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
 const productSchema = z.object({
   name: z.string().min(1),
   categorySlug: z.string().min(1),
@@ -46,6 +48,8 @@ const productSchema = z.object({
   condiments: z.preprocess(parseIfString, z.array(z.string()).optional()),
   type: z.string().optional(),
   seasonal: z.preprocess(parseBoolIfString, z.boolean().optional()),
+  notServingYet: z.preprocess(parseBoolIfString, z.boolean().optional()),
+  availableDays: z.preprocess(parseIfString, z.array(z.enum(SERVING_DAY_KEYS)).optional()),
   limitedTime: z.preprocess(parseBoolIfString, z.boolean().optional()),
   availability: z.string().optional(),
   sortOrder: z.coerce.number().optional(),

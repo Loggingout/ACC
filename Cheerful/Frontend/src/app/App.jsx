@@ -7,6 +7,7 @@ import EmptyLayout from './layout/EmptyLayout'
 import RequireAdmin from './guards/RequireAdmin'
 import PageLoader from '../components/feedback/PageLoader'
 import MaintenancePage from '../components/feedback/MaintenancePage'
+import ScrollToTop from '../components/feedback/ScrollToTop'
 import { useBanners } from '../hooks/useBanners'
 import '../App.css'
 
@@ -15,6 +16,9 @@ const HomepagePage = lazy(() => import('../pages/HomepagePage'))
 const MenuPage = lazy(() => import('../pages/MenuPage'))
 const ReviewsPage = lazy(() => import('../pages/ReviewsPage'))
 const CaterPage = lazy(() => import('../pages/CaterPage'))
+const DataPolicy = lazy(() => import('../pages/DataPolicy'))
+const PrivacyPolicy = lazy(() => import('../pages/PrivacyPolicy'))
+const TermsOfService = lazy(() => import('../pages/TermsOfService'))
 const SignInPage = lazy(() => import('../pages/SignInPage'))
 const CartPage = lazy(() => import('../pages/CartPage'))
 const CheckoutPage = lazy(() => import('../pages/CheckoutPage'))
@@ -41,6 +45,7 @@ function App() {
 
   return (
     <Suspense fallback={<PageLoader />}>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<HomepagePage />} />
@@ -49,6 +54,9 @@ function App() {
           <Route path="catering-request" element={<CaterRequestInformation />} />
           <Route path="catering-page" element={<CaterPage />} />
           <Route path="review-page" element={<ReviewsPage />} />
+          <Route path="data-policy" element={<DataPolicy />} />
+          <Route path="privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="terms-of-service" element={<TermsOfService />} />
           <Route path="sign-in" element={<SignInPage />} />
           <Route path="cart" element={<CartPage />} />
         </Route>

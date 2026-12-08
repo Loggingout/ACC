@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Send } from 'lucide-react';
 import { Toast } from '@animate-ui/react/primitives/base-ui/toast';
 import { submitCateringRequest } from '../api/cateringApi';
+import { formatPrice, getPackageTotals } from '../constants/cateringPackages';
 
 const INITIAL_FORM = {
     businessName: '',
@@ -12,17 +13,17 @@ const INITIAL_FORM = {
     description: '',
     eventDate: '',
     eventTime: '',
-    hoursNeeded: '2',
 };
 
-const fieldClass = 'block w-full min-w-0 max-w-full border-0 border-b border-gray-300 bg-transparent px-0 py-2 text-base text-gray-900 placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-0';
+const fieldClass = 'block w-full min-w-0 max-w-full rounded-md border-0 bg-gray-100 px-3 py-2 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500';
 const labelClass = 'block text-xs font-semibold text-gray-800';
 
-export default function CaterRequestForm() {
+export default function CaterRequestForm({ selectedPackage, selectedAddOns = [] }) {
     const toast = Toast.useToastManager();
     const [form, setForm] = useState(INITIAL_FORM);
     const [status, setStatus] = useState('idle');
     const [error, setError] = useState(null);
+    const totals = selectedPackage ? getPackageTotals(selectedPackage, selectedAddOns) : null;
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -31,13 +32,20 @@ export default function CaterRequestForm() {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        if (!selectedPackage) {
+            setError('Please select a package.');
+            return;
+        }
         setStatus('submitting');
         setError(null);
 
         try {
             await submitCateringRequest({
                 ...Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value.trim()])),
-                hoursNeeded: Number(form.hoursNeeded),
+                hoursNeeded: totals.hours,
+                packageName: selectedPackage.name,
+                addOns: totals.addOns.map(({ name, price }) => ({ name, price })),
+                totalPrice: totals.total,
             });
             setForm(INITIAL_FORM);
             setStatus('success');
@@ -98,9 +106,22 @@ export default function CaterRequestForm() {
                     </div>
                 </div>
                 <div>
-                    <label htmlFor="hoursNeeded" className={labelClass}>Hours needed <span className="text-orange-600">*</span></label>
-                    <input className={fieldClass} type="number" id="hoursNeeded" name="hoursNeeded" min="2" max="168" step="0.5" value={form.hoursNeeded} onChange={handleChange} aria-describedby="hours-hint" required />
-                    <p id="hours-hint" className="mt-1 text-xs text-gray-500">2-hour minimum</p>
+                    <label htmlFor="packageName" className={labelClass}>Package <span className="text-orange-600">*</span></label>
+                    <input className={fieldClass} id="packageName" value={selectedPackage?.name ?? ''} placeholder="Select a package below" readOnly aria-describedby="package-hint" />
+                    <p id="package-hint" className="mt-1 text-xs text-gray-500">Choose a package from the list below</p>
+                    {totals && (
+                        <div className="mt-3 rounded-md bg-gray-100 p-3 text-sm text-gray-700">
+                            {totals.addOns.length ? (
+                                <ul className="flex flex-col gap-1">
+                                    {totals.addOns.map((addOn) => <li key={addOn.name}>{addOn.name} ({addOn.price})</li>)}
+                                </ul>
+                            ) : (
+                                <p>No add-ons selected</p>
+                            )}
+                            <p className="mt-2 font-semibold text-gray-900">Total: {formatPrice(totals.total)} · {totals.hours} hours</p>
+                            {totals.hasMarketPrice && <p className="mt-1 text-xs text-gray-600">Plus market-priced add-ons, quoted separately</p>}
+                        </div>
+                    )}
                 </div>
                 <div>
                     <label htmlFor="description" className={labelClass}>Event details <span className="text-orange-600">*</span></label>

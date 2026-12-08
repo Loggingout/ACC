@@ -19,6 +19,10 @@ const productSchema = new mongoose.Schema(
     condiments: { type: [String], default: undefined },
     type: { type: String, trim: true },
     seasonal: { type: Boolean, default: false },
+    // shown as "Not serving yet" and disabled for ordering (used with seasonal items)
+    notServingYet: { type: Boolean, default: false },
+    // day keys (sun..sat) the item is served on; empty/undefined means every day
+    availableDays: { type: [String], default: undefined },
     limitedTime: { type: Boolean, default: false },
     availability: { type: String, trim: true },
     image: { type: String, trim: true },

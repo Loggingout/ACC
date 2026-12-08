@@ -126,8 +126,8 @@ async function sendCateringNotifications(request) {
 			label: `admin catering alert (${adminEmail})`,
 			to: adminEmail,
 			subject: 'New catering request',
-			html: `<h1>New catering request</h1><p><strong>Business:</strong> ${escapeHtml(request.businessName)}<br><strong>Contact:</strong> ${escapeHtml(request.name)}<br><strong>Email:</strong> ${escapeHtml(request.businessEmail)}<br><strong>Phone:</strong> ${escapeHtml(request.phoneNumber)}</p><p><strong>Event date:</strong> ${escapeHtml(request.eventDate)}<br><strong>Event time:</strong> ${escapeHtml(request.eventTime)}<br><strong>Hours:</strong> ${escapeHtml(request.hoursNeeded)}<br><strong>Address:</strong> ${escapeHtml(request.location)}</p><p><strong>Event details:</strong> ${escapeHtml(request.description)}</p><p>Review this request in the admin dashboard.</p>`,
-			text: `New catering request\n\nBusiness: ${request.businessName}\nContact: ${request.name}\nEmail: ${request.businessEmail}\nPhone: ${request.phoneNumber}\nEvent date: ${request.eventDate}\nEvent time: ${request.eventTime}\nHours: ${request.hoursNeeded}\nAddress: ${request.location}\n\nEvent details: ${request.description}\n\nReview this request in the admin dashboard.`,
+			html: `<h1>New catering request</h1><p><strong>Business:</strong> ${escapeHtml(request.businessName)}<br><strong>Contact:</strong> ${escapeHtml(request.name)}<br><strong>Email:</strong> ${escapeHtml(request.businessEmail)}<br><strong>Phone:</strong> ${escapeHtml(request.phoneNumber)}</p><p><strong>Event date:</strong> ${escapeHtml(request.eventDate)}<br><strong>Event time:</strong> ${escapeHtml(request.eventTime)}<br><strong>Hours:</strong> ${escapeHtml(request.hoursNeeded)}${request.packageName ? `<br><strong>Package:</strong> ${escapeHtml(request.packageName)}` : ''}${request.addOns?.length ? `<br><strong>Add-ons:</strong> ${escapeHtml(request.addOns.map((addOn) => `${addOn.name} (${addOn.price})`).join(', '))}` : ''}${request.totalPrice != null ? `<br><strong>Total:</strong> ${escapeHtml(String(request.totalPrice))}` : ''}<br><strong>Address:</strong> ${escapeHtml(request.location)}</p><p><strong>Event details:</strong> ${escapeHtml(request.description)}</p><p>Review this request in the admin dashboard.</p>`,
+			text: `New catering request\n\nBusiness: ${request.businessName}\nContact: ${request.name}\nEmail: ${request.businessEmail}\nPhone: ${request.phoneNumber}\nEvent date: ${request.eventDate}\nEvent time: ${request.eventTime}\nHours: ${request.hoursNeeded}${request.packageName ? `\nPackage: ${request.packageName}` : ''}${request.addOns?.length ? `\nAdd-ons: ${request.addOns.map((addOn) => `${addOn.name} (${addOn.price})`).join(', ')}` : ''}${request.totalPrice != null ? `\nTotal: $${request.totalPrice}` : ''}\nAddress: ${request.location}\n\nEvent details: ${request.description}\n\nReview this request in the admin dashboard.`,
 		});
 	}
 
@@ -190,4 +190,22 @@ async function sendTestEmail(to) {
 	});
 }
 
-module.exports = { sendOrderNotifications, sendCateringNotifications, sendOrderStatusUpdate, sendTestEmail };
+async function sendCateringStatusUpdate(request) {
+	if (request.status === 'confirmed') {
+		return sendEmail({
+			to: request.businessEmail,
+			subject: 'Your A Cheerful Cup catering request is confirmed',
+			html: `<h1>Your catering request is confirmed, ${escapeHtml(request.name)}!</h1><p>We look forward to serving ${escapeHtml(request.businessName)} on ${escapeHtml(request.eventDate)} at ${escapeHtml(request.eventTime)}.</p><p>Thank you for choosing A Cheerful Cup.</p>`,
+			text: `Your catering request is confirmed, ${request.name}!\n\nWe look forward to serving ${request.businessName} on ${request.eventDate} at ${request.eventTime}.\n\nThank you for choosing A Cheerful Cup.`,
+		});
+	}
+
+	return sendEmail({
+		to: request.businessEmail,
+		subject: 'Update on your A Cheerful Cup catering request',
+		html: `<h1>Hi ${escapeHtml(request.name)},</h1><p>Unfortunately, we are unable to accept your catering request for ${escapeHtml(request.eventDate)} at ${escapeHtml(request.eventTime)}.</p><p><strong>Reason:</strong> ${escapeHtml(request.declineReason)}</p><p>Thank you for considering A Cheerful Cup.</p>`,
+		text: `Hi ${request.name},\n\nUnfortunately, we are unable to accept your catering request for ${request.eventDate} at ${request.eventTime}.\n\nReason: ${request.declineReason}\n\nThank you for considering A Cheerful Cup.`,
+	});
+}
+
+module.exports = { sendOrderNotifications, sendCateringNotifications, sendCateringStatusUpdate, sendOrderStatusUpdate, sendTestEmail };

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useAuth } from "../../../hooks/useAuth";
 import { deleteCateringRequest, getCateringRequests, updateCateringStatus } from "../../catering/api/cateringApi";
+import { PACKAGES, formatPrice } from "../../catering/constants/cateringPackages";
 
 const STATUS_OPTIONS = ["new", "contacted", "confirmed", "declined"];
 const FINAL_STATUSES = ["confirmed", "declined"];
@@ -12,6 +13,10 @@ function formatEventTime(time) {
   if (!match) return time;
   const hours = Number(match[1]);
   return `${hours % 12 || 12}:${match[2]} ${hours < 12 ? "AM" : "PM"}`;
+}
+
+function getPackageDetails(packageName) {
+  return PACKAGES.find((cateringPackage) => cateringPackage.name === packageName) ?? null;
 }
 
 export default function AdminCateringPage() {
@@ -42,11 +47,19 @@ export default function AdminCateringPage() {
   }, [loadRequests]);
 
   const handleStatusChange = async (request, status) => {
+    let declineReason;
+    if (status === "declined") {
+      declineReason = window.prompt(`Reason for declining ${request.businessName}'s request (this is emailed to the client):`)?.trim();
+      if (!declineReason) {
+        setError("A reason is required to decline a request.");
+        return;
+      }
+    }
     if (FINAL_STATUSES.includes(status) && !window.confirm(`Mark this request as ${status}? This status cannot be changed afterward.`)) return;
     setUpdatingId(request._id);
     setError("");
     try {
-      const updated = await updateCateringStatus(request._id, status, token);
+      const updated = await updateCateringStatus(request._id, status, token, declineReason);
       setRequests((previous) => previous.map((item) => item._id === request._id ? updated : item));
       window.dispatchEvent(new Event("catering:updated"));
     } catch (err) {
@@ -134,7 +147,22 @@ export default function AdminCateringPage() {
               <div><dt className="text-white/60">Event date</dt><dd>{request.eventDate || "Not provided"}</dd></div>
               <div><dt className="text-white/60">Event time</dt><dd>{formatEventTime(request.eventTime)}</dd></div>
               <div><dt className="text-white/60">Hours needed</dt><dd>{request.hoursNeeded ?? "Not provided"}</dd></div>
+              <div><dt className="text-white/60">Package</dt><dd>{request.packageName || "Not selected"}</dd></div>
+              <div><dt className="text-white/60">Total</dt><dd>{request.totalPrice != null ? formatPrice(request.totalPrice) : "Not provided"}</dd></div>
+              <div className="sm:col-span-2 lg:col-span-3"><dt className="text-white/60">Add-ons</dt><dd className="break-words">{request.addOns?.length ? request.addOns.map((addOn) => `${addOn.name} (${addOn.price})`).join(", ") : "None"}</dd></div>
+              {getPackageDetails(request.packageName) && (
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <dt className="text-white/60">Package details</dt>
+                  <dd className="mt-1 text-white/80">
+                    {getPackageDetails(request.packageName).price} · Target: {getPackageDetails(request.packageName).target} · Setup time: {getPackageDetails(request.packageName).setup}
+                    <ul className="mt-2 list-disc pl-5">
+                      {getPackageDetails(request.packageName).includes.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  </dd>
+                </div>
+              )}
               <div className="sm:col-span-2 lg:col-span-3"><dt className="text-white/60">Event address</dt><dd className="break-words">{request.location}</dd></div>
+              {request.status === "declined" && <div className="sm:col-span-2 lg:col-span-3"><dt className="text-white/60">Decline reason</dt><dd className="whitespace-pre-wrap break-words">{request.declineReason || "Not provided"}</dd></div>}
               <div className="sm:col-span-2 lg:col-span-3"><dt className="text-white/60">Event details</dt><dd className="whitespace-pre-wrap break-words">{request.description}</dd></div>
             </dl>
           </article>

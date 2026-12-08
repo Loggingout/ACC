@@ -12,6 +12,13 @@ const cateringRequestSchema = new mongoose.Schema(
     eventDate: { type: String, required: true },
     eventTime: { type: String, required: true },
     hoursNeeded: { type: Number, required: true, min: 2, max: 168 },
+    packageName: { type: String, trim: true, maxlength: 100 },
+    addOns: {
+      type: [{ name: { type: String, trim: true, maxlength: 200 }, price: { type: String, trim: true, maxlength: 20 } }],
+      default: [],
+    },
+    totalPrice: { type: Number, min: 0 },
+    declineReason: { type: String, trim: true, maxlength: 1000 },
     status: {
       type: String,
       enum: ['new', 'contacted', 'confirmed', 'declined'],

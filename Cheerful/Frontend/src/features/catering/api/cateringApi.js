@@ -9,8 +9,8 @@ export function getCateringRequests(token) {
   return apiRequest("/catering", { token });
 }
 
-export function updateCateringStatus(id, status, token) {
-  return apiRequest(`/catering/${id}/status`, { method: "PATCH", body: { status }, token });
+export function updateCateringStatus(id, status, token, declineReason) {
+  return apiRequest(`/catering/${id}/status`, { method: "PATCH", body: { status, declineReason }, token });
 }
 
 export function deleteCateringRequest(id, token) {

@@ -48,7 +48,8 @@ function headers(role) {
 }
 
 function changeStatus(status) {
-  return fetch(`${url}/status`, { method: 'PATCH', headers: headers('admin'), body: JSON.stringify({ status }) });
+  const body = status === 'declined' ? { status, declineReason: 'Date unavailable' } : { status };
+  return fetch(`${url}/status`, { method: 'PATCH', headers: headers('admin'), body: JSON.stringify(body) });
 }
 
 for (const status of ['confirmed', 'declined']) {

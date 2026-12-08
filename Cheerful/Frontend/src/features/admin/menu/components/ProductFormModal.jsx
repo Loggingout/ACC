@@ -5,6 +5,7 @@ import TagListInput from "./TagListInput";
 import PriceRows from "./PriceRows";
 import { createProduct, updateProduct } from "../api/adminMenuApi";
 import { useAuth } from "../../../../hooks/useAuth";
+import { SERVING_DAYS } from "../../../../constants/servingDays";
 
 function buildInitialForm(product) {
   return {
@@ -15,6 +16,8 @@ function buildInitialForm(product) {
     type: product?.type ?? "",
     sortOrder: product?.sortOrder ?? 0,
     seasonal: product?.seasonal ?? false,
+    notServingYet: product?.notServingYet ?? false,
+    availableDays: product?.availableDays ?? [],
     limitedTime: product?.limitedTime ?? false,
     active: product?.active ?? true,
     milkOptions: product?.milkOptions ?? [],
@@ -39,6 +42,14 @@ export default function ProductFormModal({ product, categories, defaultCategoryS
   const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
   const setChecked = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.checked }));
 
+  const toggleDay = (key) =>
+    setForm((prev) => ({
+      ...prev,
+      availableDays: prev.availableDays.includes(key)
+        ? prev.availableDays.filter((d) => d !== key)
+        : [...prev.availableDays, key],
+    }));
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("submitting");
@@ -57,6 +68,8 @@ export default function ProductFormModal({ product, categories, defaultCategoryS
       type: form.type,
       sortOrder: form.sortOrder,
       seasonal: form.seasonal,
+      notServingYet: form.seasonal && form.notServingYet,
+      availableDays: form.availableDays,
       limitedTime: form.limitedTime,
       active: form.active,
       milkOptions: form.milkOptions.length ? form.milkOptions : undefined,
@@ -236,6 +249,29 @@ export default function ProductFormModal({ product, categories, defaultCategoryS
               <input type="checkbox" checked={form.active} onChange={setChecked("active")} />
               Active (visible on menu)
             </label>
+          </div>
+
+          {form.seasonal && (
+            <label className="flex items-center gap-2 text-sm text-white/70">
+              <input type="checkbox" checked={form.notServingYet} onChange={setChecked("notServingYet")} />
+              Not serving yet (disables Add to Basket)
+            </label>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-white/70 mb-2">Only served on (leave empty for every day)</label>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-white/70">
+              {SERVING_DAYS.map((day) => (
+                <label key={day.key} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.availableDays.includes(day.key)}
+                    onChange={() => toggleDay(day.key)}
+                  />
+                  {day.label}
+                </label>
+              ))}
+            </div>
           </div>
 
           {error && <p className="text-sm text-red-400 text-center">{error}</p>}

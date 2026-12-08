@@ -5,6 +5,7 @@ import ImageWithLoader from "../../../components/shared/components/ImageWithLoad
 import { formatCurrency } from "../../../utils/currency";
 import { taxInclusivePrice } from "../../../utils/taxInclusivePricing";
 import { useCart } from "../../../hooks/useCart";
+import { SERVING_DAYS, isServedToday } from "../../../constants/servingDays";
 
 function priceLabel(item) {
   if (item.prices) {
@@ -120,6 +121,10 @@ function Dropdown({ label, value, options, onChange }) {
 function SpotlightCard({ item }) {
   const { addItem } = useCart();
   const isSeasonal = item.seasonal || item.availability === "seasonal";
+  const notServingYet = Boolean(item.notServingYet);
+  const servedToday = isServedToday(item.availableDays);
+  const unavailable = notServingYet || !servedToday;
+  const servedDays = SERVING_DAYS.filter((day) => item.availableDays?.includes(day.key)).map((day) => day.label);
 
   const sizeKeys = item.prices ? Object.keys(item.prices) : [];
   const hasSizeChoice = sizeKeys.length > 1;
@@ -170,6 +175,9 @@ function SpotlightCard({ item }) {
             )}
             {item.type && (
               <span className="text-[11px] text-white/50">{item.type}</span>
+            )}
+            {servedDays.length > 0 && (
+              <span className="text-[11px] text-white/50">Served {servedDays.join(", ")}</span>
             )}
           </div>
 
@@ -238,9 +246,10 @@ function SpotlightCard({ item }) {
                 setAdded(true);
                 setTimeout(() => setAdded(false), 1500);
               }}
-              className="px-5 py-2.5 rounded-full bg-gradient-to-br from-red-500 via-orange-500 to-blue-500 text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+              disabled={unavailable}
+              className="px-5 py-2.5 rounded-full bg-gradient-to-br from-red-500 via-orange-500 to-blue-500 text-white text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {added ? "Added ✓" : "Add to Basket"}
+              {notServingYet ? "Not serving yet" : !servedToday ? "Not served today" : added ? "Added ✓" : "Add to Basket"}
             </button>
           </div>
         </div>

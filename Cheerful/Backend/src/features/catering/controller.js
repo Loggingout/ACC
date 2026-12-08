@@ -20,7 +20,7 @@ async function getRequests(req, res, next) {
 
 async function updateStatus(req, res, next) {
   try {
-    ok(res, await service.updateStatus(req.params.id, req.body.status));
+    ok(res, await service.updateStatus(req.params.id, req.body.status, req.body.declineReason));
   } catch (err) {
     next(err);
   }
