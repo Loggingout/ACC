@@ -25,7 +25,7 @@ const SECTIONS = [
   },
   {
     heading: "Reviews and Feedback",
-    paragraphs: ["Reviews must be honest and must not contain offensive, false, or unlawful content. We may remove content that does not meet these standards."],
+    paragraphs: ["Our reviews are displayed from Google. Reviews you post on Google are subject to Google's terms and content policies, and they must be honest and must not contain offensive, false, or unlawful content."],
   },
   {
     heading: "Acceptable Use",

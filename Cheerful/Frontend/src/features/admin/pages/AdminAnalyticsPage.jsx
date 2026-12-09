@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion as Motion, useReducedMotion } from "framer-motion";
 import { Activity, ArrowUpRight, Clock3, Eye, MousePointer2, RefreshCw, Users } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "../../../hooks/useAuth";
 import { getTrafficStats } from "../analytics/api/adminAnalyticsApi";
 
@@ -14,6 +14,10 @@ function formatDuration(milliseconds) {
 
 function formatDate(date) {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+}
+
+function formatHour(hour) {
+  return `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}`;
 }
 
 function lastThirtyDays(dailyVisitors) {
@@ -80,14 +84,15 @@ export default function AdminAnalyticsPage() {
   const topPages = stats ? stats.pages.slice(0, 5).map((page) => ({ name: page.path, value: page.visits })) : [];
   const otherViews = stats ? stats.pages.slice(5).reduce((total, page) => total + page.visits, 0) : 0;
   const pageBreakdown = otherViews ? [...topPages, { name: "Other pages", value: otherViews }] : topPages;
+  const hourly = stats ? stats.hourly.map((hour) => ({ ...hour, label: formatHour(hour.hour) })) : [];
 
   return (
-    <Motion.div initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="min-w-0 rounded-lg bg-[#f4f5f6] p-4 text-[#202325] sm:p-6 lg:p-7">
+    <Motion.div initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="min-w-0 p-4 text-white sm:p-6 lg:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase text-orange-600">A Cheerful Cup / Analytics</p>
+          <p className="text-xs font-semibold uppercase text-amber-200">A Cheerful Cup / Analytics</p>
           <h2 className="mt-1 text-2xl font-bold sm:text-3xl">Site Analytics</h2>
-          <p className="mt-1 text-sm text-gray-500">A look at how visitors spend time on your site.</p>
+          <p className="mt-1 text-sm text-white/75">A look at how visitors spend time on your site.</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600">Last 30 days · UTC</span>
@@ -95,7 +100,7 @@ export default function AdminAnalyticsPage() {
         </div>
       </div>
 
-      {loading && <p className="py-10 text-sm text-gray-500" role="status">Loading analytics...</p>}
+      {loading && <p className="py-10 text-sm text-white/80" role="status">Loading analytics...</p>}
       {error && !loading && <div role="alert" className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error} <button type="button" className="font-semibold underline" onClick={loadStats}>Try again</button></div>}
 
       {stats && !loading && !error && (
@@ -142,31 +147,26 @@ export default function AdminAnalyticsPage() {
             </section>
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-2">
-            <section aria-labelledby="page-visit-heading" className="min-w-0 rounded-lg bg-white p-4 sm:p-5">
-              <PanelHeading icon={Clock3} title="Page Visit Time" detail="Average visible time per recorded visit" />
-              <div id="page-visit-heading" className="sr-only">Page visit time</div>
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="border-b border-gray-100 bg-gray-50 text-gray-500"><tr><th scope="col" className="px-3 py-2 font-medium">Page</th><th scope="col" className="px-3 py-2 text-right font-medium">Visits</th><th scope="col" className="px-3 py-2 text-right font-medium">Avg. time</th></tr></thead>
-                  <tbody>{stats.pages.map((page) => <tr key={page.path} className="border-b border-gray-100 last:border-0"><th scope="row" className="break-all px-3 py-3 font-medium">{page.path}</th><td className="px-3 py-3 text-right tabular-nums text-gray-600">{page.visits.toLocaleString()}</td><td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-gray-600">{formatDuration(page.averageDurationMs)}</td></tr>)}</tbody>
-                </table>
-                {stats.pages.length === 0 && <p className="py-5 text-sm text-gray-500">No page visits recorded yet.</p>}
-              </div>
-            </section>
+          <section aria-labelledby="hour-of-day-heading" className="min-w-0 rounded-lg bg-white p-4 sm:p-5">
+            <PanelHeading icon={Clock3} title="Hour of Day" detail="Visits and average visit time by hour (UTC)" />
+            <div id="hour-of-day-heading" className="sr-only">Visits and visit time by hour of day</div>
+            <div className="mt-6 h-72 min-w-0" aria-hidden="true">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={hourly} margin={{ top: 8, right: 8, bottom: 0, left: -10 }}>
+                  <CartesianGrid vertical={false} stroke="#eef0f1" strokeDasharray="3 3" />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#879099" }} tickLine={false} axisLine={false} interval={1} />
+                  <YAxis yAxisId="visits" allowDecimals={false} tick={{ fontSize: 10, fill: "#879099" }} tickLine={false} axisLine={false} width={35} />
+                  <YAxis yAxisId="time" orientation="right" tickFormatter={formatDuration} tick={{ fontSize: 10, fill: "#879099" }} tickLine={false} axisLine={false} width={70} />
+                  <Tooltip formatter={(value, name) => (name === "Avg. visit time" ? [formatDuration(value), name] : [value, name])} contentStyle={{ borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar yAxisId="visits" dataKey="visits" name="Visits" fill="#f59e0b" radius={[4, 4, 0, 0]} isAnimationActive={!reducedMotion} />
+                  <Line yAxisId="time" type="monotone" dataKey="averageDurationMs" name="Avg. visit time" stroke="#0ea5a4" strokeWidth={2} dot={false} isAnimationActive={!reducedMotion} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
 
-            <section aria-labelledby="daily-visitors-heading" className="min-w-0 rounded-lg bg-white p-4 sm:p-5">
-              <PanelHeading icon={Users} title="Daily Visitors" detail="Unique browsers, grouped by UTC date" />
-              <div id="daily-visitors-heading" className="sr-only">Daily visitors</div>
-              <div className="mt-5 max-h-80 overflow-auto">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="sticky top-0 border-b border-gray-100 bg-gray-50 text-gray-500"><tr><th scope="col" className="px-3 py-2 font-medium">Date (UTC)</th><th scope="col" className="px-3 py-2 text-right font-medium">Visitors</th></tr></thead>
-                  <tbody>{[...dailyVisitors].reverse().map((day) => <tr key={day.date} className="border-b border-gray-100 last:border-0"><th scope="row" className="px-3 py-3 font-medium tabular-nums">{day.date}</th><td className="px-3 py-3 text-right tabular-nums text-gray-600">{day.visitors.toLocaleString()}</td></tr>)}</tbody>
-                </table>
-              </div>
-            </section>
-          </div>
-          <p className="text-xs leading-relaxed text-gray-500">Visitors are unique browsers. Page visit time measures visible time, up to 30 minutes per page.</p>
+          <p className="text-xs leading-relaxed text-white/75">Visitors are unique browsers. Page visit time measures visible time, up to 30 minutes per page.</p>
         </div>
       )}
     </Motion.div>

@@ -15,7 +15,7 @@ const SECTIONS = [
   },
   {
     heading: "Reviews",
-    paragraphs: ["Reviews store the author name you enter, the star rating, the comment, and the date submitted."],
+    paragraphs: ["Reviews are displayed from Google through a third-party widget. We do not store reviews you post on Google. Google's privacy policy governs the information you share with Google."],
   },
   {
     heading: "Website Activity",

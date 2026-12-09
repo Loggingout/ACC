@@ -32,12 +32,20 @@ async function getTrafficStats() {
         { $group: { _id: '$path', visits: { $sum: 1 }, averageDurationMs: { $avg: '$durationMs' } } },
         { $sort: { visits: -1, _id: 1 } },
       ],
+      hourly: [
+        { $group: { _id: { $hour: { date: '$createdAt', timezone: 'UTC' } }, visits: { $sum: 1 }, averageDurationMs: { $avg: '$durationMs' } } },
+        { $sort: { _id: 1 } },
+      ],
     } },
   ]);
   return {
     sessions: result.sessions[0]?.count || 0,
     dailyVisitors: result.dailyVisitors.map((day) => ({ date: day._id, visitors: day.visitors })),
     pages: result.pages.map((page) => ({ path: page._id, visits: page.visits, averageDurationMs: Math.round(page.averageDurationMs) })),
+    hourly: Array.from({ length: 24 }, (_, hour) => {
+      const row = (result.hourly ?? []).find((item) => item._id === hour);
+      return { hour, visits: row?.visits || 0, averageDurationMs: Math.round(row?.averageDurationMs || 0) };
+    }),
   };
 }
 

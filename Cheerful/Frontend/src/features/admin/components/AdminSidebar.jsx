@@ -8,7 +8,6 @@ export const ADMIN_NAV_ITEMS = [
   { to: "/admin/analytics", label: "Analytics", icon: ChartColumn },
   { to: "/admin/menu", label: "Menu", icon: Coffee },
   { to: "/admin/orders", label: "Online Orders", icon: Receipt },
-  { to: "/admin/reviews", label: "Reviews", icon: Star },
   { to: "/admin/catering", label: "Catering Requests", icon: CalendarCheck },
   { to: "/admin/banners", label: "Banners", icon: Megaphone },
   { to: "/admin/settings", label: "Settings", icon: Settings },

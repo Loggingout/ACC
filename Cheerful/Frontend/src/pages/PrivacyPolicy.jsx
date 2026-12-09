@@ -3,7 +3,7 @@ import PolicyLayout from "../components/policy/PolicyLayout";
 const SECTIONS = [
   {
     heading: "Overview",
-    paragraphs: ["A Cheerful Cup respects your privacy. This policy explains how we use personal information when you visit our website, create an account, place an order, submit a catering request, or leave a review."],
+    paragraphs: ["A Cheerful Cup respects your privacy. This policy explains how we use personal information when you visit our website, create an account, place an order, or submit a catering request."],
   },
   {
     heading: "How We Use Your Information",
@@ -11,7 +11,7 @@ const SECTIONS = [
       "Preparing and fulfilling orders for pickup at our Denver location.",
       "Sending order and catering emails, including confirmations and decline notices.",
       "Managing your account and sign-in session.",
-      "Showing approved reviews on the website.",
+      "Displaying Google reviews of our business on the website.",
       "Understanding site traffic so we can improve the menu and website.",
     ],
   },
